@@ -27,6 +27,9 @@ svg{width:1em;height:1em;vertical-align:-.15em;flex:none}
 .hr{font-size:11px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
 .online{display:inline-flex;align-items:center;gap:5px;border:1px solid #60a5fa;border-radius:20px;padding:2px 10px;font-weight:700;font-size:10px}
 .online i{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.sync{border:1px solid #94a3b8;background:transparent;color:#cbd5e1;border-radius:20px;padding:2px 10px;font-weight:800;font-size:10px;letter-spacing:.04em}
+.sync.ok{border-color:#22c55e;color:#86efac}.sync.pend,.sync.busy{border-color:#f59e0b;color:#fcd34d}.sync.err{border-color:#f87171;color:#fca5a5}
+.slink{display:inline-block;margin:6px 8px 0 0;color:#1d4ed8;font-weight:700;font-size:13px}
 .online.off{border-color:#f87171}.online.off i{background:#ef4444}
 main{max-width:1100px;margin:auto;padding:12px 14px}
 .conn{text-align:center;font-size:11px;color:var(--mut);margin:2px 0 10px}
@@ -219,7 +222,7 @@ img.full{width:100%;border-radius:12px;display:block}
 <header class="hd"><div class="hd-in">
   <div class="logo" data-ic="flame"></div>
   <div class="ttl"><b>FIRE EXTINGUISHER INSPECTION</b><small>MSP DEPARTMENT</small></div>
-  <div class="hr"><span id="clock"></span><span class="online" id="net"><i></i><span id="netT">ONLINE</span></span></div>
+  <div class="hr"><span id="clock"></span><span class="online" id="net"><i></i><span id="netT">ONLINE</span></span><button type="button" class="sync local" id="syncBtn" aria-label="สถานะการซิงค์ข้อมูล">LOCAL</button></div>
 </div></header>
 
 <main>
@@ -348,6 +351,7 @@ img.full{width:100%;border-radius:12px;display:block}
 <dialog id="dlg" aria-labelledby="dT"><div class="dh"><b id="dT"></b><button type="button" class="dx" id="dX" aria-label="ปิด">✕</button></div><div class="db" id="dB"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -407,6 +411,7 @@ function clean(e){
   u.status=e.status==='INACTIVE'?'INACTIVE':'ACTIVE';u.rep=REP.indexOf(e.rep)>=0?e.rep:'NONE';
   return u;}
 function loadUnits(){
+  if(SYNC){loadUnitsSync();return;}
   var ovr=obj(ls(K.ovr,{})),del=arr(ls(K.del,[])),ext=arr(ls(K.ext,[])),seen={};
   units=[];
   BASE.forEach(function(e){if(del.indexOf(e.id)>=0)return;var o=obj(ovr[e.id]),m={};Object.keys(e).forEach(function(k){m[k]=e[k];});
@@ -421,6 +426,7 @@ function thDate(x){if(!x)return '-';return new Date(x+'T00:00:00').toLocaleDateS
 function thDT(ts){var d=new Date(ts);return d.toLocaleDateString('th-TH')+' '+d.toLocaleTimeString('th-TH',{hour12:false});}
 function ymd(ts){var d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function saveUnit(u){
+  if(SYNC)return queueMaster(u,false);
   var data={};FIELDS.forEach(function(f){data[f]=u[f];});
   if(u.add){var ext=arr(ls(K.ext,[])),i=-1;ext.forEach(function(e,j){if(e&&e.id===u.id)i=j;});data.id=u.id;if(i>=0)ext[i]=data;else ext.push(data);return lsSet(K.ext,ext);}
   var ovr=obj(ls(K.ovr,{}));ovr[u.id]=data;return lsSet(K.ovr,ovr);}
@@ -433,12 +439,121 @@ function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-
 function wmap(){var ws=+weekStart(),m={};recs.forEach(function(r){if(r.ts<ws)return;var c=m[r.id];if(!c||r.ts>c.ts)m[r.id]=r;});return m;}
 function st(m,u){if(u.status!=='ACTIVE')return 'INACTIVE';var r=m[u.id];return r?res(r):'PENDING';}
 
+/* ---------- SYNC : Power Automate + Microsoft Lists ---------- */
+var CFG=(window.FE_CONFIG&&typeof window.FE_CONFIG==='object')?window.FE_CONFIG:{};
+var FLOW=typeof CFG.flowUrl==='string'?CFG.flowUrl.trim():'';
+var SYNC=/^https:\/\//i.test(FLOW);
+var PBASE=typeof CFG.photoBaseUrl==='string'?CFG.photoBaseUrl.trim():'';
+if(PBASE&&!/\/$/.test(PBASE))PBASE+='/';
+var SK={q:'msp_fe6_queue',srv:'msp_fe6_server'};
+var queue=arr(ls(SK.q,[])),srv=obj(ls(SK.srv,{})),sState={busy:false,err:'',last:srv.at||0,p:null};
+function toIso(ts){return new Date(ts).toISOString();}
+function pTime(v){if(v==null||v==='')return 0;if(/^\d+$/.test(String(v)))return +v;var t=Date.parse(v);return isNaN(t)?0:t;}
+function pAns(v){if(Array.isArray(v))return v.map(String);try{var a=JSON.parse(v);if(Array.isArray(a))return a.map(String);}catch(e){}
+  return String(v||'').split(/[,|]/).map(function(x){return x.trim();}).filter(Boolean);}
+function fromSrv(x){x=obj(x);var a=pAns(x.answers),th=(typeof x.thumb==='string'&&okImg(x.thumb))?x.thumb:'';
+  if(!a.length)a=[x.result==='NG'?'NG':'OK'];
+  var ng=String(x.ng||'');if(!ng&&a.indexOf('NG')>=0)ng='Open';
+  return{rid:String(x.rid||''),id:String(x.code||'').toUpperCase(),ts:pTime(x.ts),by:String(x.by||''),a:a,remark:String(x.remark||''),
+    ng:ng,note:String(x.closeNote||''),closedTs:pTime(x.closedAt)||undefined,pc:parseInt(x.photos,10)||0,photos:th?[th]:[],spId:String(x.id||''),srv:true};}
+function fromQ(p){var ph=arr(p.photos).map(function(x){return 'data:image/jpeg;base64,'+(x&&x.b64||'');});
+  return{rid:String(p.rid),id:String(p.code).toUpperCase(),ts:pTime(p.ts),by:String(p.by||''),a:pAns(p.answers),remark:String(p.remark||''),ng:p.ngStatus||'',pc:ph.length,photos:ph,pend:true};}
+function rebuildRecs(){
+  if(!SYNC)return;var out=[],seen={};
+  queue.forEach(function(p){if(p&&p.action==='submit'){var r=fromQ(p);if(validRec(r)){out.push(r);seen[r.rid]=1;}}});
+  arr(srv.recs).forEach(function(x){var r=fromSrv(x);if(validRec(r)&&!seen[r.rid]){seen[r.rid]=1;out.push(r);}});
+  queue.forEach(function(p){if(p&&p.action==='close'){var r=out.find(function(z){return z.rid===p.rid;});if(r){r.ng='Closed';r.note=p.note;r.closedTs=pTime(p.closedAt);}}});
+  recs=out;}
+function qSave(){return lsSet(SK.q,queue);}
+function queueSubmit(r,thumb){
+  var ng=res(r)==='NG',ph=ng?arr(r.photos):[];
+  var p={action:'submit',rid:r.rid,code:r.id,ts:toIso(r.ts),by:r.by,result:ng?'NG':'PASS',answers:JSON.stringify(r.a),remark:r.remark||'',
+    photoCount:ph.length,thumb:ng?(thumb||''):'',ngStatus:ng?'Open':'',
+    photos:ph.map(function(d,i){return{name:r.rid+'_'+(i+1)+'.jpg',b64:String(d).split(',')[1]||''};})};
+  queue.push(p);if(!qSave()){queue.pop();return false;}
+  rebuildRecs();syncUI();flushSoon();return true;}
+function queueClose(r,note){
+  queue.push({action:'close',spId:r.spId||'',rid:r.rid,note:note,closedAt:toIso(Date.now())});
+  if(!qSave()){queue.pop();return false;}rebuildRecs();syncUI();flushSoon();return true;}
+function masterData(u,deleted){var d={id:u.id,add:!!u.add};if(deleted)d.deleted=true;else FIELDS.forEach(function(f){d[f]=u[f];});return d;}
+function queueMaster(u,deleted){
+  queue.push({action:'master',code:u.id,data:JSON.stringify(masterData(u,deleted)),ts:toIso(Date.now())});
+  if(!qSave()){queue.pop();return false;}syncUI();flushSoon();return true;}
+function loadUnitsSync(){
+  var mm={};
+  arr(srv.master).forEach(function(x){x=obj(x);var c=String(x.code||'').toUpperCase(),d=null;try{d=JSON.parse(x.data);}catch(e){}
+    if(!c||!d||typeof d!=='object')return;var t=pTime(x.ts);if(!mm[c]||t>=mm[c].t)mm[c]={d:d,t:t};});
+  queue.forEach(function(p){if(!p||p.action!=='master')return;var d=null;try{d=JSON.parse(p.data);}catch(e){}if(d&&typeof d==='object')mm[String(p.code).toUpperCase()]={d:d,t:Infinity};});
+  units=[];var seen={};
+  BASE.forEach(function(e){var c=e.id.toUpperCase(),o=mm[c]?mm[c].d:null;seen[c]=1;if(o&&o.deleted)return;
+    var m={};Object.keys(e).forEach(function(k){m[k]=e[k];});if(o)FIELDS.forEach(function(f){if(f in o)m[f]=o[f];});
+    var u=clean(m);u.add=false;units.push(u);});
+  Object.keys(mm).forEach(function(c){if(seen[c])return;var d=mm[c].d;if(d.deleted||!/^[A-Z0-9-]{2,12}$/.test(c))return;
+    var m={};Object.keys(d).forEach(function(k){m[k]=d[k];});m.id=c;var u=clean(m);u.add=true;units.push(u);});
+  units.sort(cmp);byId={};units.forEach(function(u){byId[u.id.toUpperCase()]=u;});}
+function post(p){
+  var body=JSON.stringify(Object.assign({key:String(CFG.key||'')},p));
+  var ctl=typeof AbortController==='function'?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort();},45000):0;
+  return fetch(FLOW,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body,cache:'no-store',signal:ctl?ctl.signal:undefined})
+   .then(function(rs){return rs.text().then(function(t){clearTimeout(tm);
+      if(!rs.ok)throw new Error('Flow ตอบกลับ HTTP '+rs.status+(rs.status===401||rs.status===403?' – ตรวจ Who can trigger = Anyone / Trigger condition (key)':''));
+      var j;try{j=JSON.parse(t);}catch(e){throw new Error('Flow ตอบกลับไม่ใช่ JSON – ตรวจขั้น Response');}
+      if(!j||j.ok===false)throw new Error('Flow แจ้งข้อผิดพลาด: '+((j&&j.error)||'ok:false'));return j;});},
+    function(e){clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'หมดเวลารอ Flow (45 วินาที)':'เชื่อมต่อ Flow ไม่ได้ (ไม่มีสัญญาณ / CORS / URL ผิด)');});}
+function pull(){return post({action:'list'}).then(function(j){
+  if(!Array.isArray(j.inspections)||!Array.isArray(j.master))throw new Error('Flow ไม่ได้ส่ง inspections / master กลับมา – ตรวจ Case list');
+  srv={recs:j.inspections,master:j.master,at:Date.now()};
+  if(!lsSet(SK.srv,srv)){try{localStorage.removeItem(SK.srv);}catch(e){}}
+  sState.last=srv.at;loadUnits();rebuildRecs();});}
+function sendQueue(){var i=0;
+  function next(){if(i>=queue.length)return Promise.resolve();var p=queue[i];
+    if(p&&p.action==='close'&&!p.spId){var x=arr(srv.recs).find(function(z){return z&&z.rid===p.rid;});
+      if(x&&x.id)p.spId=String(x.id);else{i++;return next();}}
+    return post(p).then(function(){queue.splice(i,1);qSave();syncUI();return next();});}
+  return next();}
+function closeWait(){return queue.some(function(p){return p&&p.action==='close'&&!p.spId;});}
+function syncNow(){
+  if(!SYNC)return Promise.resolve(false);
+  if(sState.busy&&sState.p)return sState.p;
+  if(!navigator.onLine){sState.err='ไม่มีสัญญาณ – รายการรอส่งเก็บไว้ในเครื่อง จะส่งอัตโนมัติเมื่อมีสัญญาณ';syncUI();return Promise.resolve(false);}
+  sState.busy=true;sState.err='';syncUI();
+  sState.p=sendQueue().then(pull).then(function(){if(closeWait())return sendQueue().then(pull);})
+    .then(function(){sState.busy=false;sState.err='';rebuildRecs();syncUI();render();return true;},
+          function(e){sState.busy=false;sState.err=(e&&e.message)||String(e);rebuildRecs();syncUI();render();return false;});
+  return sState.p;}
+var flushT=0;function flushSoon(){clearTimeout(flushT);flushT=setTimeout(syncNow,300);}
+function syncUI(){var b=$('syncBtn');if(!b)return;var n=queue.length,c,t;
+  if(!SYNC){c='local';t='LOCAL';}else if(sState.busy){c='busy';t='SYNCING…';}
+  else if(sState.err){c='err';t=n?'รอส่ง '+n:'SYNC ERROR';}else if(n){c='pend';t='รอส่ง '+n;}else{c='ok';t='SYNCED';}
+  b.className='sync '+c;b.textContent=t;}
+function syncBody(){
+  if(!SYNC)return '<p class="ps">โหมด <b>LOCAL</b> – ผลตรวจเก็บเฉพาะในเครื่องนี้ แต่ละเครื่องไม่เห็นข้อมูลกัน</p><div class="msg">ยังไม่พบ <b>flowUrl</b> ในไฟล์ config.js (หรือโหลด config.js ไม่ได้) – ใส่ลิงก์ Flow ใน config.js บน GitHub แล้วรีเฟรช</div>';
+  var rows=[['โหมด','SYNCED (Microsoft Lists)'],['ซิงค์สำเร็จล่าสุด',sState.last?thDT(sState.last):'ยังไม่เคย'],['รายการรอส่ง',queue.length+' รายการ'],
+    ['ผลตรวจจากระบบ',arr(srv.recs).length+' รายการ'],['ทะเบียนที่แก้ไขในระบบ',arr(srv.master).length+' รายการ']];
+  return rows.map(function(x){return '<div class="rr2"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>';}).join('')+
+    (sState.err?'<div class="msg">'+esc(sState.err)+'</div>':'')+'<div id="sRes" aria-live="polite"></div>'+
+    '<button type="button" class="cta sm" id="sNow">ทดสอบ / ซิงค์ตอนนี้</button>';}
+function bindSync(b){var x=b.querySelector('#sNow');if(!x)return;x.addEventListener('click',function(){
+  x.disabled=true;x.textContent='กำลังเชื่อมต่อ…';
+  syncNow().then(function(ok){openDlg('สถานะการซิงค์',syncBody(),bindSync);
+    $('sRes').innerHTML=ok?'<div class="msg ok">เชื่อมต่อสำเร็จ – ข้อมูลเป็นชุดเดียวกับ Microsoft Lists</div>':'<div class="msg">เชื่อมต่อไม่สำเร็จ: '+esc(sState.err)+'</div>';});});}
+$('syncBtn').addEventListener('click',function(){openDlg('สถานะการซิงค์',syncBody(),bindSync);});
+function fullLinks(r){if(!r||!r.srv||!r.pc)return '';
+  if(!PBASE)return '<p class="ps">รูปเต็ม '+r.pc+' รูป เก็บในโฟลเดอร์ FE_NG_Photos บน SharePoint</p>';
+  var h='';for(var i=1;i<=Math.min(r.pc,MAXP);i++)h+='<a class="slink" target="_blank" rel="noopener" href="'+esc(PBASE+encodeURIComponent(r.rid+'_'+i+'.jpg'))+'">เปิดรูปเต็ม '+i+'</a>';return '<div>'+h+'</div>';}
+window.addEventListener('storage',function(e){if(!SYNC)return;if(e.key===SK.q||e.key===SK.srv){queue=arr(ls(SK.q,[]));srv=obj(ls(SK.srv,{}));loadUnits();rebuildRecs();syncUI();render();}});
+window.addEventListener('online',function(){if(SYNC)syncNow();});
+document.addEventListener('visibilitychange',function(){if(SYNC&&!document.hidden&&Date.now()-sState.last>15000)syncNow();});
+(function(){var sec=parseInt(CFG.syncSeconds,10);sec=isFinite(sec)?Math.min(600,Math.max(20,sec)):60;
+  setInterval(function(){if(SYNC&&!document.hidden)syncNow();},sec*1000);})();
+rebuildRecs();syncUI();
+
 /* ---------- HOME ---------- */
 function renderHome(){
   var m=wmap(),A=active(),T=A.length,done=0,ok=0,ng=0;
   A.forEach(function(u){var s=st(m,u);if(s!=='PENDING'){done++;if(s==='PASS')ok++;else ng++;}});
   var p=T?Math.round(done/T*100):0,inact=units.length-T;
-  $('conn').textContent='ทะเบียนในระบบ '+units.length+' จุด'+(inact?' (Inactive '+inact+')':'')+' · ผลตรวจบันทึกในเครื่องนี้';
+  $('conn').textContent='ทะเบียนในระบบ '+units.length+' จุด'+(inact?' (Inactive '+inact+')':'')+(SYNC?' · ข้อมูลรวมทุกเครื่อง (Microsoft Lists)':' · ผลตรวจบันทึกในเครื่องนี้ (LOCAL)');
   $('hTotal').textContent=T;$('hBar').style.width=p+'%';$('hDone').textContent='ตรวจแล้ว '+done+' จุด';$('hPct').textContent=p+'%';
   $('kAct').textContent=T;$('kWk').textContent=done;$('kOk').textContent=ok;$('kNg').textContent=ng;
   var ws=weekStart(),we=new Date(+ws);we.setDate(we.getDate()+6);
@@ -536,13 +651,16 @@ $('eDeact').addEventListener('click',function(){
 });
 $('eDel').addEventListener('click',function(){
   if(!eu)return;var n=recs.filter(function(r){return r.id===eu.id;}).length;
-  var t=prompt('ลบ '+eu.id+' ถาวร พร้อมประวัติการตรวจ '+n+' รายการ (ย้อนกลับไม่ได้)\nพิมพ์ '+eu.id+' เพื่อยืนยัน:','');
+  var t=prompt('ลบ '+eu.id+' ถาวร '+(SYNC?'ออกจากทะเบียน (ประวัติการตรวจใน Lists ยังเก็บไว้)':'พร้อมประวัติการตรวจ '+n+' รายการ')+' (ย้อนกลับไม่ได้)\nพิมพ์ '+eu.id+' เพื่อยืนยัน:','');
   if(t===null)return;if(t.trim().toUpperCase()!==eu.id.toUpperCase()){toast('รหัสไม่ตรง – ยกเลิกการลบ');return;}
   var id=eu.id,ok;
+  if(SYNC){ok=queueMaster(eu,true);if(!ok){toast('ลบไม่สำเร็จ (พื้นที่ในเครื่องเต็ม)');return;}}
+  else{
   if(eu.add){ok=lsSet(K.ext,arr(ls(K.ext,[])).filter(function(e){return !(e&&e.id===id);}));}
   else{var del=arr(ls(K.del,[]));if(del.indexOf(id)<0)del.push(id);ok=lsSet(K.del,del);var ovr=obj(ls(K.ovr,{}));delete ovr[id];lsSet(K.ovr,ovr);}
   if(!ok){toast('ลบไม่สำเร็จ');return;}
   recs=recs.filter(function(r){return r.id!==id;});lsSet(K.rec,recs);
+  }
   loadUnits();eu=null;eSnap=JSON.stringify(eVals());toast('ลบ '+id+' ออกจากทะเบียนแล้ว');show('reg');
 });
 
@@ -558,15 +676,15 @@ function histCard(r){
     if(ph.length)h+='<div class="thumbs">'+ph.map(function(p,i){return '<button type="button" data-img="'+r.rid+'|'+i+'" aria-label="ดูรูปปัญหา '+esc(r.id)+' รูปที่ '+(i+1)+'"><img src="'+p+'" alt=""></button>';}).join('')+'</div>';
     h+=r.ng==='Closed'?'<div class="closed">✓ แก้ไขแล้ว '+thDT(r.closedTs||r.ts)+(r.note?' · '+esc(r.note):'')+'</div>':'<button type="button" class="mini-btn" data-close="'+r.rid+'">ปิด NG (แก้ไขแล้ว)</button>';
   }
-  return '<div class="hc"><span class="iic '+(s==='NG'?'r':'g')+'">'+(s==='NG'?IC.alert:IC.check)+'</span><div class="ib"><b>'+esc(r.id)+'</b><small>ผู้ตรวจ: '+esc(r.by)+'</small><small class="dt">'+thDT(r.ts)+'</small>'+h+'</div><span class="badge '+(s==='NG'?'ng':'pass')+'">'+s+'</span></div>';
+  return '<div class="hc"><span class="iic '+(s==='NG'?'r':'g')+'">'+(s==='NG'?IC.alert:IC.check)+'</span><div class="ib"><b>'+esc(r.id)+'</b><small>ผู้ตรวจ: '+esc(r.by)+'</small><small class="dt">'+thDT(r.ts)+'</small>'+(r.pend?'<small style="color:#b45309;font-weight:700">⏳ รอส่งเข้าระบบ</small>':'')+h+'</div><span class="badge '+(s==='NG'?'ng':'pass')+'">'+s+'</span></div>';
 }
 function bindHist(root){
-  root.querySelectorAll('[data-img]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.img.split('|'),r=recs.find(function(x){return x.rid===p[0];});if(!r)return;var img=arr(r.photos).filter(okImg)[+p[1]];if(img)openDlg(r.id+' · รูปปัญหา','<img class="full" src="'+img+'" alt="รูปปัญหา '+esc(r.id)+'"><p class="ps" style="margin-top:10px">'+esc(r.remark||'')+'</p>');});});
+  root.querySelectorAll('[data-img]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.img.split('|'),r=recs.find(function(x){return x.rid===p[0];});if(!r)return;var img=arr(r.photos).filter(okImg)[+p[1]];if(img)openDlg(r.id+' · รูปปัญหา','<img class="full" src="'+img+'" alt="รูปปัญหา '+esc(r.id)+'"><p class="ps" style="margin-top:10px">'+esc(r.remark||'')+'</p>'+fullLinks(r));});});
   root.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){closeNG(b.dataset.close);});});
 }
 function closeNG(rid){var r=recs.find(function(x){return x.rid===rid;});if(!r)return;
   var n=prompt('บันทึกการแก้ไข '+r.id+' (เช่น เติมแรงดัน / เปลี่ยนสลัก):','');if(n===null)return;
-  r.ng='Closed';r.closedTs=Date.now();r.note=n.trim().slice(0,300);lsSet(K.rec,recs);closeDlg();render();toast('ปิด NG แล้ว – สแกนตรวจซ้ำเพื่ออัปเดตสถานะเป็น PASS');}
+  if(SYNC){if(!queueClose(r,n.trim().slice(0,300))){toast('บันทึกไม่สำเร็จ');return;}}else{r.ng='Closed';r.closedTs=Date.now();r.note=n.trim().slice(0,300);lsSet(K.rec,recs);}closeDlg();render();toast('ปิด NG แล้ว – สแกนตรวจซ้ำเพื่ออัปเดตสถานะเป็น PASS');}
 function renderHist(){
   var f=$('hFrom').value,t=$('hTo').value,q=$('hQ').value.trim().toLowerCase();
   hLast=recs.filter(function(r){var s=res(r);if(hF!=='ALL'&&s!==hF)return false;var d=ymd(r.ts);if(f&&d<f)return false;if(t&&d>t)return false;
@@ -580,18 +698,19 @@ function cell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return
 $('csv').addEventListener('click',function(){
   if(!hLast.length){toast('ไม่มีข้อมูลให้ดาวน์โหลด');return;}
   var head=['วันที่-เวลา','รหัสถัง','KUMI','ตำแหน่ง','ผู้ตรวจ','ผล'].concat(ITEMS.map(function(it,i){return(i+1)+'. '+it[0];})).concat(['รายละเอียดปัญหา','จำนวนรูป','สถานะ NG','วันที่ปิด NG','การแก้ไข']);
-  var rows=hLast.slice().reverse().map(function(r){var u=byId[r.id.toUpperCase()]||{};return[thDT(r.ts),r.id,u.kumi||'',u.id?place(u):'',r.by,res(r)].concat(ITEMS.map(function(_,i){return r.a[i]||'';})).concat([r.remark||'',arr(r.photos).length,r.ng||'',r.closedTs?thDT(r.closedTs):'',r.note||'']);});
+  var rows=hLast.slice().reverse().map(function(r){var u=byId[r.id.toUpperCase()]||{};return[thDT(r.ts),r.id,u.kumi||'',u.id?place(u):'',r.by,res(r)].concat(ITEMS.map(function(_,i){return r.a[i]||'';})).concat([r.remark||'',(r.pc!=null?r.pc:arr(r.photos).length),r.ng||'',r.closedTs?thDT(r.closedTs):'',r.note||'']);});
   var csv='\ufeff'+[head].concat(rows).map(function(x){return x.map(cell).join(',');}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='MSP_FE_History_'+ymd(Date.now())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
 });
 
 /* ---------- INSPECT ---------- */
-var cur=null,ans={},photos=[],busy=0,prev='home';
+var cur=null,ans={},photos=[],pthumbs=[],busy=0,prev='home';
+function mkThumb(c){var s=Math.min(1,160/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(c.width*s));t.height=Math.max(1,Math.round(c.height*s));t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',0.5);}
 function hasNG(){return ITEMS.some(function(_,i){return ans[i]==='NG';});}
 function inspect(id){
   var u=byId[String(id).trim().toUpperCase()];if(!u)return false;
   if(u.status!=='ACTIVE'){toast(u.id+' ถูก Deactivate – ไม่ต้องตรวจ');return 'inactive';}
-  cur=u;ans={};photos=[];busy=0;$('remark').value='';$('err').innerHTML='';
+  cur=u;ans={};photos=[];pthumbs=[];busy=0;$('remark').value='';$('err').innerHTML='';
   $('form').classList.remove('hidden');$('done').classList.add('hidden');$('by').value=ls(K.by,'')||'';
   renderUnit();renderItems();renderPhotos();show('insp');document.title=u.id+' · Fire Extinguisher Inspection';return true;
 }
@@ -615,14 +734,14 @@ function renderPhotos(){
   if(photos.length<MAXP)h+='<label class="addph">'+(busy?'<span>กำลังเตรียมรูป…</span>':IC.camera+'<span>ถ่าย / เลือกรูป</span>')+'<input type="file" id="ph" accept="image/*" capture="environment" aria-label="แนบรูปปัญหา"></label>';
   $('photos').innerHTML=h;var inp=$('ph');if(inp)inp.addEventListener('change',addPhoto);
 }
-$('photos').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(b){photos.splice(+b.dataset.rm,1);renderPhotos();}});
+$('photos').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(b){photos.splice(+b.dataset.rm,1);pthumbs.splice(+b.dataset.rm,1);renderPhotos();}});
 function addPhoto(){
   var f=this.files&&this.files[0];if(!f)return;
   if(!/^image\//.test(f.type)){toast('ไฟล์ต้องเป็นรูปภาพ');renderPhotos();return;}
   if(f.size>25*1024*1024){toast('รูปใหญ่เกิน 25MB');renderPhotos();return;}
   busy++;renderPhotos();var url=URL.createObjectURL(f),im=new Image();
   im.onload=function(){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);busy=Math.max(0,busy-1);if(photos.length<MAXP)photos.push(c.toDataURL('image/jpeg',0.6));renderPhotos();};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);busy=Math.max(0,busy-1);if(photos.length<MAXP){photos.push(c.toDataURL('image/jpeg',0.6));pthumbs.push(mkThumb(c));}renderPhotos();};
   im.onerror=function(){URL.revokeObjectURL(url);busy=Math.max(0,busy-1);renderPhotos();toast('อ่านรูปไม่ได้ ลองถ่ายใหม่');};
   im.src=url;
 }
@@ -637,12 +756,14 @@ $('form').addEventListener('submit',function(e){
   lsSet(K.by,by.slice(0,60));
   var r={rid:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),id:cur.id,ts:Date.now(),by:by.slice(0,60),a:ITEMS.map(function(_,i){return ans[i];}),remark:ng?rm.slice(0,500):''};
   if(ng){r.ng='Open';r.photos=photos.slice();}
-  recs.push(r);
-  if(!lsSet(K.rec,recs)){recs.pop();$('err').innerHTML='<div class="msg">พื้นที่เก็บข้อมูลในเครื่องเต็ม – ลดจำนวนรูป หรือ Download CSV แล้วแจ้ง Safety</div>';return;}
+  if(SYNC){if(!queueSubmit(r,pthumbs[0])){$('err').innerHTML='<div class="msg">พื้นที่เก็บข้อมูลในเครื่องเต็ม – กดปุ่มสถานะมุมขวาบน → ทดสอบ / ซิงค์ตอนนี้ เพื่อส่งรายการที่ค้างก่อน</div>';return;}}
+  else{recs.push(r);
+  if(!lsSet(K.rec,recs)){recs.pop();$('err').innerHTML='<div class="msg">พื้นที่เก็บข้อมูลในเครื่องเต็ม – ลดจำนวนรูป หรือ Download CSV แล้วแจ้ง Safety</div>';return;}}
   var bad=r.a.map(function(v,i){return v==='NG'?ITEMS[i][0]:null;}).filter(Boolean);
   $('form').classList.add('hidden');
   $('done').innerHTML='<div class="big">'+(ng?'⚠️':'✅')+'</div><h2>'+(ng?'บันทึก NG เรียบร้อย':'ตรวจเสร็จ – ผล PASS')+'</h2><p><b>'+esc(cur.id)+'</b> · '+thDT(r.ts)+'<br>ผู้ตรวจ: '+esc(r.by)+'</p>'+
     (ng?'<div class="msg" style="text-align:left">NG: '+esc(bad.join(', '))+'<br>'+esc(rm)+'<br>แนบรูป '+r.photos.length+' รูป</div><p class="ps">กรุณาแจ้งหัวหน้างาน / Safety ทันที</p>':'')+
+    (SYNC?'<p class="ps">'+(navigator.onLine?'กำลังส่งเข้าระบบ… ดูสถานะที่ปุ่มมุมขวาบน':'ไม่มีสัญญาณ – บันทึกไว้ในเครื่อง จะส่งอัตโนมัติเมื่อมีสัญญาณ')+'</p>':'')+
     '<div class="row"><button type="button" class="dk" id="nx">'+IC.qr+' สแกนถังถัดไป</button><button type="button" class="dk gray" id="hm">หน้าหลัก</button></div>';
   $('done').classList.remove('hidden');
   $('nx').addEventListener('click',function(){show('scan');});$('hm').addEventListener('click',function(){show('home');});
@@ -720,6 +841,7 @@ if(code){
   var r0=inspect(parseCode(code));
   if(r0!==true){show('scan');$('manErr').innerHTML='<div class="msg">'+(r0==='inactive'?esc(code)+' ถูก Deactivate แล้ว – ไม่ต้องตรวจ':'QR ไม่ถูกต้อง: ไม่พบรหัส '+esc(code)+' ในทะเบียน กรุณาแจ้ง Safety')+'</div>';}
 }else show('home');
+if(SYNC)syncNow();
 })();
 </script>
 </body>
