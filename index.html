@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1b2d">
-<title>Fire Extinguisher Inspection · MSP</title>
+<title>Fire Extinguisher Inspection · ELB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -165,6 +165,9 @@ select.in{appearance:auto}
 .ch button{border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:11px 0;font-weight:800;font-size:15px}
 .ch button.ok.on{background:var(--g);border-color:var(--g);color:#fff}
 .ch button.ng.on{background:var(--r);border-color:var(--r);color:#fff}
+.iph{margin:10px 0 0 36px;padding:10px;border:1.5px dashed var(--r);border-radius:12px;background:#fff5f5}
+.iph .lb small{font-weight:600;color:var(--mut)}
+.q.qng .qn{background:var(--rbg);color:var(--r)}
 .ngbox{border:2px solid var(--r);background:#fff5f5;border-radius:var(--rad);padding:14px;margin-bottom:12px}
 .ngbox h2{color:var(--r);font-size:15px;margin:0 0 10px}
 textarea.in{min-height:80px;resize:vertical;margin-bottom:12px}
@@ -221,7 +224,7 @@ img.full{width:100%;border-radius:12px;display:block}
 <body>
 <header class="hd"><div class="hd-in">
   <div class="logo" data-ic="flame"></div>
-  <div class="ttl"><b>FIRE EXTINGUISHER INSPECTION</b><small>MSP DEPARTMENT</small></div>
+  <div class="ttl"><b>FIRE EXTINGUISHER INSPECTION</b><small>EXPORT PART PACKING</small></div>
   <div class="hr"><span id="clock"></span><span class="online" id="net"><i></i><span id="netT">ONLINE</span></span><button type="button" class="sync local" id="syncBtn" aria-label="สถานะการซิงค์ข้อมูล">LOCAL</button></div>
 </div></header>
 
@@ -331,8 +334,6 @@ img.full{width:100%;border-radius:12px;display:block}
       <h2>⚠ พบ NG – รายงานปัญหา</h2>
       <label class="lb" for="remark">รายละเอียดปัญหา *</label>
       <textarea id="remark" class="in" maxlength="500" placeholder="เช่น เข็มแรงดันอยู่แถบแดง / สลักนิรภัยหาย"></textarea>
-      <span class="lb">📷 รูปปัญหา * (อย่างน้อย 1 รูป สูงสุด 3 รูป)</span>
-      <div class="photos" id="photos"></div>
     </div>
     <div id="err" aria-live="assertive"></div>
     <button type="submit" class="cta" id="submit"><span data-ic="check"></span>บันทึกผลตรวจ</button>
@@ -358,17 +359,33 @@ img.full{width:100%;border-radius:12px;display:block}
 var BASE=[{"id": "FEG-1", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "Division sort", "loc": "Division sort", "kumi": "Packing FLP", "pic": "วัชชิระ,สมเกียรติ"}, {"id": "FEC-1", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา F2", "loc": "เสา F2", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-2", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา E2", "loc": "เสา E2", "kumi": "Vanning", "pic": "พรสวรรค์, ฐิติพล"}, {"id": "FEC-2", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา E5", "loc": "เสา E5", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-3", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "De-pallet BN", "loc": "De-pallet BN", "kumi": "Receiving", "pic": "ธนวัฒน์/สมคิด"}, {"id": "FEC-3", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "เสา E1", "loc": "เสา E1", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEC-4", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา D3", "loc": "เสา D3", "kumi": "Receiving", "pic": "ธนวัฒน์/สมคิด"}, {"id": "FEG-5", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "ข้างห้อง ES", "loc": "ข้างห้อง ES", "kumi": "Receiving", "pic": "ธนวัฒน์/สมคิด"}, {"id": "FEC-5", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา D1", "loc": "เสา D1", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-6", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา A3", "loc": "เสา A3", "kumi": "Receiving", "pic": "อาทิตย์/พงษ์ศิริ"}, {"id": "FEC-6", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา C5", "loc": "เสา C5", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-7", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา B3", "loc": "เสา B3", "kumi": "Packing SET", "pic": "อำนาจ/ทวีศักดิ์"}, {"id": "FEC-7", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา B1", "loc": "เสา B1", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-8", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา C3", "loc": "เสา C3", "kumi": "Packing SET", "pic": "อำนาจ/ทวีศักดิ์"}, {"id": "FEC-8", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "ERT cabinet", "loc": "ERT cabinet", "kumi": "Packing SET", "pic": "อาทิตย์/พงษ์ศิริ"}, {"id": "FEG-11", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "เสา A4", "loc": "เสา A4", "kumi": "Safety team", "pic": "ไพโรจน์ Day"}, {"id": "FEC-9", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "Lobby 1 Fl.", "loc": "Lobby 1 Fl.", "kumi": "Safety team", "pic": "กันตพัฒน์ Day"}, {"id": "FEG-12", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "ตู้เก็บสีและสารเคมี", "loc": "ตู้เก็บสีและสารเคมี", "kumi": "Safety team", "pic": "ไพโรจน์ Day"}, {"id": "FEC-10", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "2Fl. Office", "loc": "2Fl. Office", "kumi": "Safety team", "pic": "กันตพัฒน์ Day"}, {"id": "FEG-14", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "หน้าห้องAir com", "loc": "หน้าห้องAir com", "kumi": "Safety team", "pic": "ไพโรจน์ Day"}, {"id": "FEC-11", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "Ter.9 ข้างประตู", "loc": "Ter.9 ข้างประตู", "kumi": "Packing FLP", "pic": "นารถ/สมเกียรติ"}, {"id": "FEC-12", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "จุดชาร์จแบต KZ เก่า", "loc": "จุดชาร์จแบต KZ เก่า", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-16", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "Office ชั้น1 ด้านใน", "loc": "Office ชั้น1 ด้านใน", "kumi": "Safety team", "pic": "อนุรักษ์ Day"}, {"id": "FEC-13", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "อู่ซ่อม FL", "loc": "อู่ซ่อม FL", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEG-17", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "Lobby office", "loc": "Lobby office", "kumi": "Safety team", "pic": "อนุรักษ์ Day"}, {"id": "FEC-14", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "Shutter door SPO", "loc": "Shutter door SPO", "kumi": "SPO/CPO", "pic": "ณาธารDay"}, {"id": "FEG-18", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "Office ชั้น2ด้านนอก", "loc": "Office ชั้น2ด้านนอก", "kumi": "Safety team", "pic": "อนุรักษ์ Day"}, {"id": "SE-AU-005", "type": "Dry chemical", "size": "10 LB", "mfg": "2022-12-20", "exp": "2027-12-20", "area": "Server room", "loc": "Server room", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-19", "type": "Dry chemical", "size": "15 LB", "mfg": "2022-09-11", "exp": "2027-09-10", "area": "Office ชั้น2 ด้านใน", "loc": "Office ชั้น2 ด้านใน", "kumi": "Safety team", "pic": "อนุรักษ์ Day"}, {"id": "SE-AU-006", "type": "Dry chemical", "size": "10 LB", "mfg": "2022-12-20", "exp": "2027-12-20", "area": "Chamber room", "loc": "Chamber room", "kumi": "PQC", "pic": "นพดล/ดนุพล Day"}, {"id": "SE-AU-007", "type": "Dry chemical", "size": "10 LB", "mfg": "2022-12-20", "exp": "2027-12-20", "area": "SDB room", "loc": "SDB room", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-22", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "Shutter door SPO", "loc": "Shutter door SPO", "kumi": "SPO/CPO", "pic": "ณาธาร Day"}, {"id": "FEF-01", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "Ter.4 MR", "loc": "Ter.4 MR", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-23", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "SPO packing", "loc": "SPO packing", "kumi": "SPO/CPO", "pic": "ณาธาร Day"}, {"id": "FEF-02", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "ทางขึ้น PEN GR.", "loc": "ทางขึ้น PEN GR.", "kumi": "Design", "pic": "พิทักษ์Day"}, {"id": "FEG-24", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "PEN packing", "loc": "PEN packing", "kumi": "Design", "pic": "พิทักษ์Day"}, {"id": "FEF-03", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "เสา G1", "loc": "เสา G1", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-26", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "Terminal 10 MR", "loc": "Terminal 10 MR", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEF-04", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "Ter.2 MR", "loc": "Ter.2 MR", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-27", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา D5", "loc": "เสา D5", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEF-05", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "ข้าง FEC-6", "loc": "ข้าง FEC-6", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-28", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา A1", "loc": "เสา A1", "kumi": "Receiving", "pic": "ธนวัฒน์/สมคิด"}, {"id": "FEF-06", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "จุดชาร์จแบต KZ เก่า", "loc": "จุดชาร์จแบต KZ เก่า", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-29", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "ข้างหน้าต่าง Office", "loc": "ข้างหน้าต่าง Office", "kumi": "Safety team", "pic": "ไพโรจน์ Day"}, {"id": "FEF-08", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "โต๊ะทำงาน", "loc": "โต๊ะทำงาน", "kumi": "SPO/CPO", "pic": "ณาธารDay"}, {"id": "FEG-30", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "Terminal12 MR", "loc": "Terminal12 MR", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEF-09", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "Dock no.5", "loc": "Dock no.5", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-31", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "Store room KZ", "loc": "Store room KZ", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEF-10", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "Ter12 BU", "loc": "Ter12 BU", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-32", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา D4", "loc": "เสา D4", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEF-11", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "Line 2J", "loc": "Line 2J", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEG-33", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา F4", "loc": "เสา F4", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEF-12", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "กำแพง DOJO", "loc": "กำแพง DOJO", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEG-34", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "กำแพง DOJO", "loc": "กำแพง DOJO", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEF-13", "type": "SC-AFFF+", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "Line 4G", "loc": "Line 4G", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEG-35", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "Dock no.5", "loc": "Dock no.5", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FECO-1", "type": "CO2", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "Server room", "loc": "Server room", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-37", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา F1", "loc": "เสา F1", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FECO-2", "type": "CO2", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "POB store", "loc": "POB store", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-38", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา C1", "loc": "เสา C1", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FECO-3", "type": "CO2", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "SDB room", "loc": "SDB room", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-39", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "MD stuffing 2D", "loc": "MD stuffing 2D", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FECO-4", "type": "CO2", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "หน้าห้องAir com", "loc": "หน้าห้องAir com", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-40", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "เสา A2", "loc": "เสา A2", "kumi": "Receiving", "pic": "ธนวัฒน์/สมคิด"}, {"id": "FEG-70", "type": "Dry chemical", "size": "15 LB", "mfg": "2023-12-01", "exp": "2028-12-01", "area": "ในห้องAir com", "loc": "ในห้องAir com", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-41", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "รถเข็นตู้เชื่อม", "loc": "รถเข็นตู้เชื่อม", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEG-71", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "PEN packing", "loc": "PEN packing", "kumi": "Design", "pic": "พิทักษ์Day"}, {"id": "FEG-42", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "ห้องน้ำชาย KZ เก่า", "loc": "ห้องน้ำชาย KZ เก่า", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-72", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "โรงจอดรถ(VIP)", "loc": "โรงจอดรถ(VIP)", "kumi": "Safety team", "pic": "กันตพัฒน์ Day"}, {"id": "FEG-43", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "ห้อง PI label", "loc": "ห้อง PI label", "kumi": "KIJ", "pic": "อนันต์ Day"}, {"id": "FEG-73", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-10-01", "exp": "2029-10-01", "area": "เสา B2", "loc": "เสา B2", "kumi": "Receiving", "pic": "ธนวัฒน์/ สมคิด"}, {"id": "FEG-45", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "เสา E4", "loc": "เสา E4", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-74", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "Server room", "loc": "Server room", "kumi": "Safety team", "pic": "กันตพัฒน์ Day"}, {"id": "FEG-46", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "MD stuffing 2F", "loc": "MD stuffing 2F", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEN-01", "type": "F-500", "size": "15 LB", "mfg": "2025-09-01", "exp": "2030-09-01", "area": "จุดชาร์จแบตTer.9", "loc": "จุดชาร์จแบตTer.9", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}, {"id": "FEG-47", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "รถเข็นตู้เชื่อม", "loc": "รถเข็นตู้เชื่อม", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEN-02", "type": "F-500", "size": "15 LB", "mfg": "2025-09-01", "exp": "2030-09-01", "area": "จุดชาร์จแบตTer.10", "loc": "จุดชาร์จแบตTer.10", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-48", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "MD stuffing 4G", "loc": "MD stuffing 4G", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEG-75", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-08-01", "exp": "2031-08-01", "area": "จุดสูบบุหรี่ Ter.9", "loc": "จุดสูบบุหรี่ Ter.9", "kumi": "Safety team", "pic": "ไพโรจน์ Day"}, {"id": "FEG-49", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "MD stuffing 4H", "loc": "MD stuffing 4H", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEG-50", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "MD stuffing 4I", "loc": "MD stuffing 4I", "kumi": "Packing FLP", "pic": "ประทีป/นพดล"}, {"id": "FEG-52", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "De-pallet Station no.1", "loc": "De-pallet Station no.1", "kumi": "Packing FLP", "pic": "นารถ/สมเกียรติ"}, {"id": "FEG-53", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "De-pallet Station no. 2", "loc": "De-pallet Station no. 2", "kumi": "Packing FLP", "pic": "นารถ/สมเกียรติ"}, {"id": "FEG-54", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "รถเข็นตู้เชื่อม", "loc": "รถเข็นตู้เชื่อม", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEG-55", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "ด้านใน Kaizen", "loc": "ด้านใน Kaizen", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEG-56", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-12-01", "exp": "2031-12-01", "area": "ทางเข้า Kaizen", "loc": "ทางเข้า Kaizen", "kumi": "Kaizen", "pic": "อนันต์/จักร"}, {"id": "FEG-59", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "เสา C2", "loc": "เสา C2", "kumi": "Receiving", "pic": "ธนวัฒน์/ สมคิด"}, {"id": "FEG-62", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "SDB room", "loc": "SDB room", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-64", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "ห้องน้ำชาย KZ เก่า", "loc": "ห้องน้ำชาย KZ เก่า", "kumi": "Vanning", "pic": "สุทัศน์/สมภพ"}, {"id": "FEG-65", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "ป้อม รปภ", "loc": "ป้อม รปภ", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-66", "type": "Dry chemical", "size": "15 LB", "mfg": "2025-12-01", "exp": "2030-12-01", "area": "โรงจอดรถ(ท้าย)", "loc": "โรงจอดรถ(ท้าย)", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-67", "type": "Dry chemical", "size": "15 LB", "mfg": "2026-06-01", "exp": "2031-06-01", "area": "ป้อม รปภ", "loc": "ป้อม รปภ", "kumi": "Safety team", "pic": "กันตพัฒน์Day"}, {"id": "FEG-68", "type": "Dry chemical", "size": "15 LB", "mfg": "2024-03-01", "exp": "2029-03-01", "area": "หน้าห้อง PQC group room", "loc": "หน้าห้อง PQC group room", "kumi": "Vanning", "pic": "พรสวรรค์/ ฐิติพล"}];
 var KORDER=['Receiving','Packing FLP','Packing SET','Vanning','SPO/CPO','Safety team','Design','Kaizen','KIJ','PQC'];
 var TYPES=['Dry chemical','CO2','F-500','SC-AFFF+'];
-var ITEMS=[
- ['เข็มแรงดัน / น้ำหนัก','เข็มอยู่ในแถบสีเขียว (CO2: น้ำหนักปกติ ไม่มีรอยรั่ว)'],
- ['สลักนิรภัย / ซีล','สลักและซีลครบ ไม่ขาด ไม่ถูกดึง'],
- ['สายฉีด / หัวฉีด','ไม่แตก ไม่บวม ไม่อุดตัน'],
- ['ตัวถัง / ฉลาก','ไม่บุบ ไม่เป็นสนิม ไม่รั่ว ฉลากอ่านได้ชัด'],
- ['สารดับเพลิง / วาล์ว','ผงเคมีไม่จับตัวแข็ง วาล์วไม่ชำรุด'],
- ['การติดตั้ง / ป้ายตำแหน่ง','ติดตั้งมั่นคง ป้ายบอกตำแหน่งมองเห็นชัด'],
- ['ไม่มีสิ่งกีดขวาง','หยิบใช้งานได้ทันที'],
- ['ป้าย Tag การตรวจ','Tag ลงชื่อ / วันที่ครบ'],
- ['วันหมดอายุ','ยังไม่หมดอายุตามฉลาก']
-];
+var CK={
+ STD:{n:'Weekly',t:'ถังเคมีแห้ง / ถังเขียว / ถังสีเงิน (FEG, FEC, FEF, FEN)',i:[
+  ['แรงดันปกติ','เกจ์วัดแรงดันอยู่ในแถบสีเขียว'],
+  ['มีสลักและซีลล็อค','สลักอยู่ครบ ซีลล็อคไม่ขาด'],
+  ['ถังไม่ผุ บุบ กร่อน','สภาพดี ไม่ขึ้นสนิม ไม่มีรอยบุบ ยุบ กร่อน'],
+  ['คันบีบและสายฉีดปกติ','คันบีบไม่หักงอ, สายฉีดไม่แตก, ไม่หลุด, ไม่ตัน'],
+  ['มองเห็นป้ายชัดเจน','เห็นป้ายบ่งชี้ตำแหน่งติดตั้งถังดับเพลิงได้อย่างชัดเจน'],
+  ['ไม่มีสิ่งกีดขวาง','ไม่มีสิ่งของวางขวางหน้าถัง เดินไปหยิบได้สะดวก'],
+  ['จุดวางมั่นคงแข็งแรง','จุดยึดน็อตแขวนถังแน่น ไม่หลวมโยกคลอน']]},
+ CO2:{n:'Monthly',t:'ถัง CO2 (FECO)',i:[
+  ['สายยางฉีดปกติ','สายฉีดไม่แตก, ไม่ฉีกขาด'],
+  ['มีสลักและซีลล็อค','สลักอยู่ครบ ซีลล็อคไม่ขาด'],
+  ['ถังไม่ผุ บุบ กร่อน','สภาพดี ไม่ขึ้นสนิม ไม่มีรอยบุบ ยุบ กร่อน'],
+  ['กระบอกฉีดไม่แตก ชำรุด','กระบอกฉีดไม่หักงอ, ไม่แตก, ไม่หลุด, ไม่ตัน'],
+  ['มีจุกยางปิดสาย','มีจุกยางปิดสาย กันแมลงเข้า'],
+  ['ที่เก็บสายฉีดสามารถดึงออกมาใช้งานได้ทันที','ไม่ยึดแน่นเกินไป สามารถดึงสายออกมาใช้ได้ทันที'],
+  ['จุดติดตั้งมั่นคงแข็งแรง','รถเข็นที่ใส่ถังมั่นคงแข็งแรง ไม่หลวมโยกคลอน'],
+  ['ไม่มีสิ่งกีดขวาง','ไม่มีสิ่งของวางขวางหน้าถัง เดินไปหยิบได้สะดวก'],
+  ['มองเห็นป้ายชัดเจน','เห็นป้ายบ่งชี้ตำแหน่งติดตั้งถังดับเพลิงได้อย่างชัดเจน'],
+  ['น้ำหนักอยู่ในเกณฑ์มาตรฐาน','ชั่งน้ำหนักได้ตามค่ามาตรฐาน (28 กก. เมื่อไม่ได้ใช้งาน)']]},
+ AU:{n:'Weekly',t:'ถังเคมีแห้งอัตโนมัติ (SE-AU)',i:[
+  ['เกจวัดความดัน','เกจ์วัดแรงดันอยู่ในแถบสีเขียว'],
+  ['สภาพถัง','สภาพดี ไม่ขึ้นสนิม ไม่มีรอยบุบ ยุบ กร่อน'],
+  ['หัวฉีดดับเพลิง','หัวฉีดสภาพดี, ไม่แตก, ไม่มีสิ่งอุดตัน']]}};
+function ckOf(id){id=String(id||'').toUpperCase();return /^FECO/.test(id)?CK.CO2:/^SE-AU/.test(id)?CK.AU:CK.STD;}
+function itemsFor(id){return ckOf(id).i;}
+var ITEMS=CK.STD.i,MAXQ=[0,1,2,3,4,5,6,7,8,9];
 var REP=['Request Replacement','Procurement','Replacement','Completed Replacement'];
 var K={rec:'msp_fe4_recs',ext:'msp_fe5_added',ovr:'msp_fe5_edits',del:'msp_fe5_deleted',by:'msp_fe4_by'};
 var FIELDS=['type','size','area','loc','kumi','pic','mfg','exp','status','rep'];
@@ -436,7 +453,8 @@ function validRec(r){return r&&typeof r.id==='string'&&typeof r.ts==='number'&&i
 var recs=arr(ls(K.rec,[])).filter(validRec);
 function res(r){return r.a.indexOf('NG')>=0?'NG':'PASS';}
 function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
-function wmap(){var ws=+weekStart(),m={};recs.forEach(function(r){if(r.ts<ws)return;var c=m[r.id];if(!c||r.ts>c.ts)m[r.id]=r;});return m;}
+function monthStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(1);return d;}
+function wmap(){var ws=+weekStart(),ms=+monthStart(),m={};recs.forEach(function(r){if(r.ts<(ckOf(r.id)===CK.CO2?ms:ws))return;var c=m[r.id];if(!c||r.ts>c.ts)m[r.id]=r;});return m;}
 function st(m,u){if(u.status!=='ACTIVE')return 'INACTIVE';var r=m[u.id];return r?res(r):'PENDING';}
 
 /* ---------- SYNC : Power Automate + Microsoft Lists ---------- */
@@ -449,15 +467,16 @@ var SK={q:'msp_fe6_queue',srv:'msp_fe6_server'};
 var queue=arr(ls(SK.q,[])),srv=obj(ls(SK.srv,{})),sState={busy:false,err:'',last:srv.at||0,p:null};
 function toIso(ts){return new Date(ts).toISOString();}
 function pTime(v){if(v==null||v==='')return 0;if(/^\d+$/.test(String(v)))return +v;var t=Date.parse(v);return isNaN(t)?0:t;}
-function pAns(v){if(Array.isArray(v))return v.map(String);try{var a=JSON.parse(v);if(Array.isArray(a))return a.map(String);}catch(e){}
+function pAns(v){if(Array.isArray(v))return v.map(String);try{var a=JSON.parse(v);if(Array.isArray(a))return a.map(String);if(a&&Array.isArray(a.a))return a.a.map(String);}catch(e){}
   return String(v||'').split(/[,|]/).map(function(x){return x.trim();}).filter(Boolean);}
+function pPq(v){try{var o=JSON.parse(v);if(o&&Array.isArray(o.pq))return o.pq.map(function(n){return parseInt(n,10);});}catch(e){}return [];}
 function fromSrv(x){x=obj(x);var a=pAns(x.answers),th=(typeof x.thumb==='string'&&okImg(x.thumb))?x.thumb:'';
   if(!a.length)a=[x.result==='NG'?'NG':'OK'];
   var ng=String(x.ng||'');if(!ng&&a.indexOf('NG')>=0)ng='Open';
   return{rid:String(x.rid||''),id:String(x.code||'').toUpperCase(),ts:pTime(x.ts),by:String(x.by||''),a:a,remark:String(x.remark||''),
-    ng:ng,note:String(x.closeNote||''),closedTs:pTime(x.closedAt)||undefined,pc:parseInt(x.photos,10)||0,photos:th?[th]:[],spId:String(x.id||''),srv:true};}
-function fromQ(p){var ph=arr(p.photos).map(function(x){return 'data:image/jpeg;base64,'+(x&&x.b64||'');});
-  return{rid:String(p.rid),id:String(p.code).toUpperCase(),ts:pTime(p.ts),by:String(p.by||''),a:pAns(p.answers),remark:String(p.remark||''),ng:p.ngStatus||'',pc:ph.length,photos:ph,pend:true};}
+    ng:ng,note:String(x.closeNote||''),closedTs:pTime(x.closedAt)||undefined,pc:parseInt(x.photos,10)||0,pq:pPq(x.answers),photos:th?[th]:[],spId:String(x.id||''),srv:true};}
+function fromQ(p){var ph=arr(p.photos).map(function(x){return 'data:image/jpeg;base64,'+(x&&x.b64||'');}),pq=arr(p.photos).map(function(x){var m=/_q(\d+)_/.exec(x&&x.name||'');return m?+m[1]-1:null;});
+  return{rid:String(p.rid),id:String(p.code).toUpperCase(),ts:pTime(p.ts),by:String(p.by||''),a:pAns(p.answers),remark:String(p.remark||''),ng:p.ngStatus||'',pc:ph.length,pq:pq,photos:ph,pend:true};}
 function rebuildRecs(){
   if(!SYNC)return;var out=[],seen={};
   queue.forEach(function(p){if(p&&p.action==='submit'){var r=fromQ(p);if(validRec(r)){out.push(r);seen[r.rid]=1;}}});
@@ -467,9 +486,9 @@ function rebuildRecs(){
 function qSave(){return lsSet(SK.q,queue);}
 function queueSubmit(r,thumb){
   var ng=res(r)==='NG',ph=ng?arr(r.photos):[];
-  var p={action:'submit',rid:r.rid,code:r.id,ts:toIso(r.ts),by:r.by,result:ng?'NG':'PASS',answers:JSON.stringify(r.a),remark:r.remark||'',
+  var p={action:'submit',rid:r.rid,code:r.id,ts:toIso(r.ts),by:r.by,result:ng?'NG':'PASS',answers:JSON.stringify(arr(r.pq).length?{a:r.a,pq:r.pq}:r.a),remark:r.remark||'',
     photoCount:ph.length,thumb:ng?(thumb||''):'',ngStatus:ng?'Open':'',
-    photos:ph.map(function(d,i){return{name:r.rid+'_'+(i+1)+'.jpg',b64:String(d).split(',')[1]||''};})};
+    photos:ph.map(function(d,i){var q=arr(r.pq)[i];return{name:r.rid+(q!=null?'_q'+(q+1):'')+'_'+(i+1)+'.jpg',b64:String(d).split(',')[1]||''};})};
   queue.push(p);if(!qSave()){queue.pop();return false;}
   rebuildRecs();syncUI();flushSoon();return true;}
 function queueClose(r,note){
@@ -540,7 +559,7 @@ function bindSync(b){var x=b.querySelector('#sNow');if(!x)return;x.addEventListe
 $('syncBtn').addEventListener('click',function(){openDlg('สถานะการซิงค์',syncBody(),bindSync);});
 function fullLinks(r){if(!r||!r.srv||!r.pc)return '';
   if(!PBASE)return '<p class="ps">รูปเต็ม '+r.pc+' รูป เก็บในโฟลเดอร์ FE_NG_Photos บน SharePoint</p>';
-  var h='';for(var i=1;i<=Math.min(r.pc,MAXP);i++)h+='<a class="slink" target="_blank" rel="noopener" href="'+esc(PBASE+encodeURIComponent(r.rid+'_'+i+'.jpg'))+'">เปิดรูปเต็ม '+i+'</a>';return '<div>'+h+'</div>';}
+  var h='',pq=arr(r.pq);for(var i=1;i<=Math.min(r.pc,30);i++){var q=pq[i-1],nm=r.rid+(q!=null?'_q'+(q+1):'')+'_'+i+'.jpg';h+='<a class="slink" target="_blank" rel="noopener" href="'+esc(PBASE+encodeURIComponent(nm))+'">'+(q!=null?'ข้อ '+(q+1)+' · ':'')+'เปิดรูปเต็ม '+i+'</a>';}return '<div>'+h+'</div>';}
 window.addEventListener('storage',function(e){if(!SYNC)return;if(e.key===SK.q||e.key===SK.srv){queue=arr(ls(SK.q,[]));srv=obj(ls(SK.srv,{}));loadUnits();rebuildRecs();syncUI();render();}});
 window.addEventListener('online',function(){if(SYNC)syncNow();});
 document.addEventListener('visibilitychange',function(){if(SYNC&&!document.hidden&&Date.now()-sState.last>15000)syncNow();});
@@ -558,6 +577,7 @@ function renderHome(){
   $('kAct').textContent=T;$('kWk').textContent=done;$('kOk').textContent=ok;$('kNg').textContent=ng;
   var ws=weekStart(),we=new Date(+ws);we.setDate(we.getDate()+6);
   $('wkLbl').textContent='สถานะการตรวจประจำสัปดาห์ '+ws.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' – '+we.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+  $('wkLbl').textContent+=' · ถัง CO2 (FECO) นับรายเดือน';
   $('kBody').innerHTML=kumis(A).map(function(k){
     var L=A.filter(function(u){return u.kumi===k;}),c=0,pa=0,n=0;
     L.forEach(function(u){var s=st(m,u);if(s!=='PENDING'){c++;if(s==='PASS')pa++;else n++;}});
@@ -670,10 +690,10 @@ $('hPills').addEventListener('click',function(e){var b=e.target.closest('button'
 ['hFrom','hTo'].forEach(function(i){$(i).addEventListener('change',renderHist);});
 $('hQ').addEventListener('input',renderHist);
 function histCard(r){
-  var s=res(r),bad=r.a.map(function(v,i){return v==='NG'&&ITEMS[i]?ITEMS[i][0]:null;}).filter(Boolean),ph=arr(r.photos).filter(okImg),h='';
+  var s=res(r),bad=r.a.map(function(v,i){return v==='NG'&&itemsFor(r.id)[i]?(i+1)+'. '+itemsFor(r.id)[i][0]:null;}).filter(Boolean),ph=arr(r.photos).filter(okImg),h='';
   if(s==='NG'){
     h+='<div class="note">'+esc(bad.join(', '))+(r.remark?' — '+esc(r.remark):'')+'</div>';
-    if(ph.length)h+='<div class="thumbs">'+ph.map(function(p,i){return '<button type="button" data-img="'+r.rid+'|'+i+'" aria-label="ดูรูปปัญหา '+esc(r.id)+' รูปที่ '+(i+1)+'"><img src="'+p+'" alt=""></button>';}).join('')+'</div>';
+    if(ph.length)h+='<div class="thumbs">'+ph.map(function(p,i){return '<button type="button" data-img="'+r.rid+'|'+i+'" aria-label="ดูรูปปัญหา '+esc(r.id)+(arr(r.pq)[i]!=null&&!r.srv?' ข้อ '+(r.pq[i]+1):'')+' รูปที่ '+(i+1)+'" title="'+(arr(r.pq)[i]!=null&&!r.srv?'ข้อ '+(r.pq[i]+1):'')+'"><img src="'+p+'" alt=""></button>';}).join('')+'</div>';
     h+=r.ng==='Closed'?'<div class="closed">✓ แก้ไขแล้ว '+thDT(r.closedTs||r.ts)+(r.note?' · '+esc(r.note):'')+'</div>':'<button type="button" class="mini-btn" data-close="'+r.rid+'">ปิด NG (แก้ไขแล้ว)</button>';
   }
   return '<div class="hc"><span class="iic '+(s==='NG'?'r':'g')+'">'+(s==='NG'?IC.alert:IC.check)+'</span><div class="ib"><b>'+esc(r.id)+'</b><small>ผู้ตรวจ: '+esc(r.by)+'</small><small class="dt">'+thDT(r.ts)+'</small>'+(r.pend?'<small style="color:#b45309;font-weight:700">⏳ รอส่งเข้าระบบ</small>':'')+h+'</div><span class="badge '+(s==='NG'?'ng':'pass')+'">'+s+'</span></div>';
@@ -697,52 +717,55 @@ function renderHist(){
 function cell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
 $('csv').addEventListener('click',function(){
   if(!hLast.length){toast('ไม่มีข้อมูลให้ดาวน์โหลด');return;}
-  var head=['วันที่-เวลา','รหัสถัง','KUMI','ตำแหน่ง','ผู้ตรวจ','ผล'].concat(ITEMS.map(function(it,i){return(i+1)+'. '+it[0];})).concat(['รายละเอียดปัญหา','จำนวนรูป','สถานะ NG','วันที่ปิด NG','การแก้ไข']);
-  var rows=hLast.slice().reverse().map(function(r){var u=byId[r.id.toUpperCase()]||{};return[thDT(r.ts),r.id,u.kumi||'',u.id?place(u):'',r.by,res(r)].concat(ITEMS.map(function(_,i){return r.a[i]||'';})).concat([r.remark||'',(r.pc!=null?r.pc:arr(r.photos).length),r.ng||'',r.closedTs?thDT(r.closedTs):'',r.note||'']);});
+  var head=['วันที่-เวลา','รหัสถัง','KUMI','ตำแหน่ง','ผู้ตรวจ','ผล','เช็คลิสต์'].concat(MAXQ.map(function(i){return 'ข้อ '+(i+1);})).concat(['ข้อที่ NG','รายละเอียดปัญหา','จำนวนรูป','สถานะ NG','วันที่ปิด NG','การแก้ไข']);
+  var rows=hLast.slice().reverse().map(function(r){var u=byId[r.id.toUpperCase()]||{};return[thDT(r.ts),r.id,u.kumi||'',u.id?place(u):'',r.by,res(r),ckOf(r.id).n+' '+itemsFor(r.id).length+' ข้อ'].concat(MAXQ.map(function(i){return r.a[i]||'';})).concat([r.a.map(function(v,i){return v==='NG'&&itemsFor(r.id)[i]?(i+1)+'. '+itemsFor(r.id)[i][0]:null;}).filter(Boolean).join(' / '),r.remark||'',(r.pc!=null?r.pc:arr(r.photos).length),r.ng||'',r.closedTs?thDT(r.closedTs):'',r.note||'']);});
   var csv='\ufeff'+[head].concat(rows).map(function(x){return x.map(cell).join(',');}).join('\r\n');
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='MSP_FE_History_'+ymd(Date.now())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ELB_FE_History_'+ymd(Date.now())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
 });
 
 /* ---------- INSPECT ---------- */
-var cur=null,ans={},photos=[],pthumbs=[],busy=0,prev='home';
+var cur=null,ans={},phs={},pths={},busyQ={},busy=0,prev='home';
 function mkThumb(c){var s=Math.min(1,160/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(c.width*s));t.height=Math.max(1,Math.round(c.height*s));t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',0.5);}
 function hasNG(){return ITEMS.some(function(_,i){return ans[i]==='NG';});}
 function inspect(id){
   var u=byId[String(id).trim().toUpperCase()];if(!u)return false;
   if(u.status!=='ACTIVE'){toast(u.id+' ถูก Deactivate – ไม่ต้องตรวจ');return 'inactive';}
-  cur=u;ans={};photos=[];pthumbs=[];busy=0;$('remark').value='';$('err').innerHTML='';
+  cur=u;ITEMS=itemsFor(u.id);ans={};phs={};pths={};busyQ={};busy=0;$('remark').value='';$('err').innerHTML='';
   $('form').classList.remove('hidden');$('done').classList.add('hidden');$('by').value=ls(K.by,'')||'';
-  renderUnit();renderItems();renderPhotos();show('insp');document.title=u.id+' · Fire Extinguisher Inspection';return true;
+  renderUnit();renderItems();show('insp');document.title=u.id+' · Fire Extinguisher Inspection';return true;
 }
 function renderUnit(){
   var u=cur,d=dLeft(u.exp),last=recs.filter(function(r){return r.id===u.id;}).sort(function(a,b){return b.ts-a.ts;})[0],s=st(wmap(),u);
   $('ucard').innerHTML='<div class="uc-top"><span class="logo">'+IC.flame+'</span><div><small>FIRE EXTINGUISHER</small><b class="uid">'+esc(u.id)+'</b><span class="lock">🔒 ระบุจาก QR / ทะเบียน</span></div><span class="badge '+s.toLowerCase()+'">'+s+'</span></div>'+
    '<div class="ugrid">'+[['ชนิด',u.type+(u.size?' • '+u.size:'')],['ตำแหน่ง',place(u)],['KUMI',u.kumi],['ผู้รับผิดชอบ',u.pic||'-'],
-     ['วันหมดอายุ',u.exp?thDate(u.exp)+(d!==null&&d<=120?' ⚠':''):'-'],['ตรวจล่าสุด',last?thDT(last.ts)+' · '+res(last):'ยังไม่เคยตรวจ']]
+     ['วันหมดอายุ',u.exp?thDate(u.exp)+(d!==null&&d<=120?' ⚠':''):'-'],['รอบตรวจ',ckOf(u.id).n+' · '+ITEMS.length+' ข้อ'],['ตรวจล่าสุด',last?thDT(last.ts)+' · '+res(last):'ยังไม่เคยตรวจ']]
      .map(function(x){return '<div><small>'+x[0]+'</small><span>'+esc(x[1])+'</span></div>';}).join('')+'</div>';
 }
+function phBlock(i){var L=phs[i]||[],h=L.map(function(p,k){return '<div class="pho"><img src="'+p+'" alt="รูปข้อ '+(i+1)+' รูปที่ '+(k+1)+'"><button type="button" data-rm="'+i+'|'+k+'" aria-label="ลบรูปข้อ '+(i+1)+' รูปที่ '+(k+1)+'">✕</button></div>';}).join('');
+  if(L.length<MAXP)h+='<label class="addph">'+(busyQ[i]?'<span>กำลังเตรียมรูป…</span>':IC.camera+'<span>ถ่าย / เลือกรูป</span>')+'<input type="file" data-q="'+i+'" accept="image/*" capture="environment" aria-label="แนบรูปปัญหาข้อ '+(i+1)+'"></label>';
+  return '<div class="iph"><span class="lb">📷 รูปปัญหาข้อ '+(i+1)+' * <small>(อย่างน้อย 1 รูป สูงสุด '+MAXP+' รูป)</small></span><div class="photos">'+h+'</div></div>';}
 function renderItems(){
-  $('items').innerHTML=ITEMS.map(function(it,i){return '<div class="q"><div class="qt"><span class="qn">'+(i+1)+'</span><div><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small></div></div><div class="ch" role="group" aria-label="'+esc(it[0])+'">'+
-    ['OK','NG'].map(function(v){var on=ans[i]===v;return '<button type="button" class="'+v.toLowerCase()+(on?' on':'')+'" data-i="'+i+'" data-v="'+v+'" aria-pressed="'+on+'">'+v+'</button>';}).join('')+'</div></div>';}).join('');
+  $('items').innerHTML=ITEMS.map(function(it,i){return '<div class="q'+(ans[i]==='NG'?' qng':'')+'"><div class="qt"><span class="qn">'+(i+1)+'</span><div><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small></div></div><div class="ch" role="group" aria-label="'+esc(it[0])+'">'+
+    ['OK','NG'].map(function(v){var on=ans[i]===v;return '<button type="button" class="'+v.toLowerCase()+(on?' on':'')+'" data-i="'+i+'" data-v="'+v+'" aria-pressed="'+on+'">'+v+'</button>';}).join('')+'</div>'+(ans[i]==='NG'?phBlock(i):'')+'</div>';}).join('');
+  $('items').querySelectorAll('input[data-q]').forEach(function(inp){inp.addEventListener('change',addPhoto);});
   var n=Object.keys(ans).length;$('pTxt').textContent=n+'/'+ITEMS.length;$('pBar').style.width=(n/ITEMS.length*100)+'%';
   $('ngBox').classList.toggle('hidden',!hasNG());
 }
-$('items').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;ans[+b.dataset.i]=b.dataset.v;renderItems();});
-$('allOk').addEventListener('click',function(){ITEMS.forEach(function(_,i){ans[i]='OK';});renderItems();toast('ตั้งค่า OK ทุกข้อแล้ว – ตรวจทานก่อนบันทึก');});
-function renderPhotos(){
-  var h=photos.map(function(p,i){return '<div class="pho"><img src="'+p+'" alt="รูปปัญหา '+(i+1)+'"><button type="button" data-rm="'+i+'" aria-label="ลบรูปที่ '+(i+1)+'">✕</button></div>';}).join('');
-  if(photos.length<MAXP)h+='<label class="addph">'+(busy?'<span>กำลังเตรียมรูป…</span>':IC.camera+'<span>ถ่าย / เลือกรูป</span>')+'<input type="file" id="ph" accept="image/*" capture="environment" aria-label="แนบรูปปัญหา"></label>';
-  $('photos').innerHTML=h;var inp=$('ph');if(inp)inp.addEventListener('change',addPhoto);
-}
-$('photos').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(b){photos.splice(+b.dataset.rm,1);pthumbs.splice(+b.dataset.rm,1);renderPhotos();}});
+$('items').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var qi=+b.dataset.i;ans[qi]=b.dataset.v;if(b.dataset.v==='OK'){delete phs[qi];delete pths[qi];}renderItems();});
+$('allOk').addEventListener('click',function(){ITEMS.forEach(function(_,i){ans[i]='OK';});phs={};pths={};renderItems();toast('ตั้งค่า OK ทุกข้อแล้ว – ตรวจทานก่อนบันทึก');});
+$('items').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(!b)return;var p=b.dataset.rm.split('|'),q=+p[0],k=+p[1];
+  if(phs[q]){phs[q].splice(k,1);if(pths[q])pths[q].splice(k,1);}renderItems();});
+function firstThumb(){var t='';ITEMS.some(function(_,i){if(ans[i]==='NG'&&pths[i]&&pths[i][0]){t=pths[i][0];return true;}return false;});return t;}
 function addPhoto(){
-  var f=this.files&&this.files[0];if(!f)return;
-  if(!/^image\//.test(f.type)){toast('ไฟล์ต้องเป็นรูปภาพ');renderPhotos();return;}
-  if(f.size>25*1024*1024){toast('รูปใหญ่เกิน 25MB');renderPhotos();return;}
-  busy++;renderPhotos();var url=URL.createObjectURL(f),im=new Image();
+  var q=+this.dataset.q,f=this.files&&this.files[0];if(!f||!(q>=0))return;
+  if(!/^image\//.test(f.type)){toast('ไฟล์ต้องเป็นรูปภาพ');renderItems();return;}
+  if(f.size>25*1024*1024){toast('รูปใหญ่เกิน 25MB');renderItems();return;}
+  busy++;busyQ[q]=(busyQ[q]||0)+1;renderItems();var url=URL.createObjectURL(f),im=new Image();
+  var fin=function(){busy=Math.max(0,busy-1);busyQ[q]=Math.max(0,(busyQ[q]||1)-1);};
   im.onload=function(){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);busy=Math.max(0,busy-1);if(photos.length<MAXP){photos.push(c.toDataURL('image/jpeg',0.6));pthumbs.push(mkThumb(c));}renderPhotos();};
-  im.onerror=function(){URL.revokeObjectURL(url);busy=Math.max(0,busy-1);renderPhotos();toast('อ่านรูปไม่ได้ ลองถ่ายใหม่');};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);fin();
+    if(ans[q]==='NG'){var L=phs[q]=phs[q]||[],T=pths[q]=pths[q]||[];if(L.length<MAXP){L.push(c.toDataURL('image/jpeg',0.6));T.push(mkThumb(c));}}renderItems();};
+  im.onerror=function(){URL.revokeObjectURL(url);fin();renderItems();toast('อ่านรูปไม่ได้ ลองถ่ายใหม่');};
   im.src=url;
 }
 $('form').addEventListener('submit',function(e){
@@ -751,15 +774,15 @@ $('form').addEventListener('submit',function(e){
   var miss=ITEMS.map(function(_,i){return ans[i]?0:i+1;}).filter(Boolean);if(miss.length)err.push('ยังไม่ได้ตรวจข้อ '+miss.join(', '));
   var ng=hasNG();
   if(ng&&!rm)err.push('ระบุรายละเอียดปัญหา NG');
-  if(ng&&busy)err.push('กำลังเตรียมรูป รอสักครู่แล้วกดบันทึกอีกครั้ง');else if(ng&&!photos.length)err.push('แนบรูปปัญหาอย่างน้อย 1 รูป');
+  if(ng&&busy)err.push('กำลังเตรียมรูป รอสักครู่แล้วกดบันทึกอีกครั้ง');else{var np=ITEMS.map(function(_,i){return ans[i]==='NG'&&!(phs[i]&&phs[i].length)?i+1:0;}).filter(Boolean);if(np.length)err.push('แนบรูปในข้อที่ NG: ข้อ '+np.join(', '));}
   if(err.length){$('err').innerHTML='<div class="msg">'+err.map(esc).join('<br>')+'</div>';$('err').scrollIntoView({block:'center',behavior:'smooth'});return;}
   lsSet(K.by,by.slice(0,60));
   var r={rid:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),id:cur.id,ts:Date.now(),by:by.slice(0,60),a:ITEMS.map(function(_,i){return ans[i];}),remark:ng?rm.slice(0,500):''};
-  if(ng){r.ng='Open';r.photos=photos.slice();}
-  if(SYNC){if(!queueSubmit(r,pthumbs[0])){$('err').innerHTML='<div class="msg">พื้นที่เก็บข้อมูลในเครื่องเต็ม – กดปุ่มสถานะมุมขวาบน → ทดสอบ / ซิงค์ตอนนี้ เพื่อส่งรายการที่ค้างก่อน</div>';return;}}
+  if(ng){r.ng='Open';r.photos=[];r.pq=[];ITEMS.forEach(function(_,i){if(ans[i]==='NG')(phs[i]||[]).forEach(function(p){r.photos.push(p);r.pq.push(i);});});}
+  if(SYNC){if(!queueSubmit(r,firstThumb())){$('err').innerHTML='<div class="msg">พื้นที่เก็บข้อมูลในเครื่องเต็ม – กดปุ่มสถานะมุมขวาบน → ทดสอบ / ซิงค์ตอนนี้ เพื่อส่งรายการที่ค้างก่อน</div>';return;}}
   else{recs.push(r);
   if(!lsSet(K.rec,recs)){recs.pop();$('err').innerHTML='<div class="msg">พื้นที่เก็บข้อมูลในเครื่องเต็ม – ลดจำนวนรูป หรือ Download CSV แล้วแจ้ง Safety</div>';return;}}
-  var bad=r.a.map(function(v,i){return v==='NG'?ITEMS[i][0]:null;}).filter(Boolean);
+  var bad=r.a.map(function(v,i){return v==='NG'?(i+1)+'. '+ITEMS[i][0]:null;}).filter(Boolean);
   $('form').classList.add('hidden');
   $('done').innerHTML='<div class="big">'+(ng?'⚠️':'✅')+'</div><h2>'+(ng?'บันทึก NG เรียบร้อย':'ตรวจเสร็จ – ผล PASS')+'</h2><p><b>'+esc(cur.id)+'</b> · '+thDT(r.ts)+'<br>ผู้ตรวจ: '+esc(r.by)+'</p>'+
     (ng?'<div class="msg" style="text-align:left">NG: '+esc(bad.join(', '))+'<br>'+esc(rm)+'<br>แนบรูป '+r.photos.length+' รูป</div><p class="ps">กรุณาแจ้งหัวหน้างาน / Safety ทันที</p>':'')+
@@ -818,7 +841,7 @@ var page='',NAVOF={edit:'reg',insp:''};
 function show(p){
   if(page==='scan'&&p!=='scan')stopCam();
   if(p==='insp'&&page!=='insp')prev=page||'home';
-  if(p!=='insp')document.title='Fire Extinguisher Inspection · MSP';
+  if(p!=='insp')document.title='Fire Extinguisher Inspection · ELB';
   page=p;['home','scan','reg','hist','insp','edit'].forEach(function(k){$('pg-'+k).classList.toggle('hidden',k!==p);});
   var nv=p in NAVOF?NAVOF[p]:p;
   document.querySelectorAll('.bn button').forEach(function(b){var on=b.dataset.go===nv;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
